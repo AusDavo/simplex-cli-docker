@@ -18,7 +18,34 @@ Most notification bots use Telegram or Signal. SimpleX offers better privacy:
 ```bash
 git clone git@github.com:AusDavo/simplex-cli-docker.git
 cd simplex-cli-docker
+cp .env.example .env
+# Edit .env if you want to use your own SMP relay
 docker compose up -d
+```
+
+## Configuration
+
+Copy `.env.example` to `.env` and configure:
+
+```bash
+# Bot display name
+SIMPLEX_USER=SimplexBot
+
+# Your SMP relay (optional - uses public servers if not set)
+SMP_SERVER=smp://YOUR_FINGERPRINT@your-relay.example.com
+```
+
+To join an external Docker network, create `docker-compose.override.yml`:
+
+```yaml
+services:
+  simplex-cli:
+    networks:
+      - your-network
+
+networks:
+  your-network:
+    external: true
 ```
 
 ## Connect Your Phone
@@ -28,41 +55,22 @@ docker compose up -d
    docker exec -it simplex-cli simplex-chat
    ```
 
-2. Generate a contact address:
+2. If using your own relay, set it:
+   ```
+   /smp smp://YOUR_FINGERPRINT@your-relay.example.com
+   ```
+
+3. Generate a contact address:
    ```
    /address
    ```
 
-3. Scan the link as a QR code or paste into SimpleX app
+4. Scan the link as a QR code or paste into SimpleX app
 
-4. Accept the connection:
+5. Accept the connection:
    ```
    /ac 'Contact Name'
    ```
-
-## Using Your Own SMP Relay
-
-If you run a [self-hosted SMP server](https://simplex.chat/docs/server.html), configure the CLI to use it:
-
-```bash
-docker exec -it simplex-cli simplex-chat
-```
-
-```
-/smp smp://YOUR_FINGERPRINT@your-relay.example.com
-```
-
-Then delete and recreate your address:
-```
-/da
-/address
-```
-
-Or set it in `docker-compose.yml`:
-
-```yaml
-command: ["-p", "5226", "-s", "smp://YOUR_FINGERPRINT@your-relay.example.com"]
-```
 
 ## WebSocket API
 
@@ -89,25 +97,6 @@ The CLI exposes a WebSocket API on port 5225 for programmatic access from other 
 ```json
 {"corrId": null, "resp": {...}}
 ```
-
-## Docker Network
-
-By default, the container joins no external networks. To connect from other containers, add your network to `docker-compose.yml`:
-
-```yaml
-networks:
-  - your-network
-
-networks:
-  your-network:
-    external: true
-```
-
-## Configuration
-
-| Environment Variable | Default | Description |
-|---------------------|---------|-------------|
-| `SIMPLEX_USER` | `SimplexBot` | Display name for the bot |
 
 ## Technical Notes
 

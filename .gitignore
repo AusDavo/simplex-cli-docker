@@ -1,5 +1,6 @@
 # Docker volumes
 simplex-data/
 
-# Local overrides
+# Local config
+.env
 docker-compose.override.yml

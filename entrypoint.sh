@@ -26,12 +26,16 @@ else
 fi
 
 echo "Starting socat proxy (0.0.0.0:$EXTERNAL_PORT -> 127.0.0.1:$INTERNAL_PORT)..."
-
-# Start socat in background to proxy Docker network connections to localhost
 socat TCP-LISTEN:$EXTERNAL_PORT,fork,reuseaddr TCP:127.0.0.1:$INTERNAL_PORT &
 
-echo "Starting SimpleX CLI in API mode on internal port $INTERNAL_PORT..."
-echo "WebSocket API available at ws://simplex-cli:$EXTERNAL_PORT from other containers"
+# Build command args
+ARGS=("$@")
 
-# Start simplex-chat
-exec simplex-chat "$@"
+# Add SMP server if configured
+if [ -n "$SMP_SERVER" ]; then
+    echo "Using SMP server: $SMP_SERVER"
+    ARGS+=("-s" "$SMP_SERVER")
+fi
+
+echo "Starting SimpleX CLI in API mode on internal port $INTERNAL_PORT..."
+exec simplex-chat "${ARGS[@]}"

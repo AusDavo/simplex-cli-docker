@@ -7,18 +7,22 @@ services:
     volumes:
       - simplex-data:/home/simplex/.simplex
     restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
     environment:
-      - SIMPLEX_USER=SimplexBot
-    # Uncomment to use your own SMP relay:
-    # command: ["-p", "5226", "-s", "smp://YOUR_FINGERPRINT@your-relay.example.com"]
-    #
-    # Uncomment to join an external network:
-    # networks:
-    #   - your-network
+      - SIMPLEX_USER=${SIMPLEX_USER:-SimplexBot}
+      - SMP_SERVER=${SMP_SERVER:-}
 
 volumes:
   simplex-data:
 
+# To join an external network, create docker-compose.override.yml:
+#
+# services:
+#   simplex-cli:
+#     networks:
+#       - your-network
 # networks:
 #   your-network:
 #     external: true
