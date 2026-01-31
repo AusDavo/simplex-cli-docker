@@ -1,0 +1,24 @@
+services:
+  simplex-cli:
+    build: .
+    container_name: simplex-cli
+    expose:
+      - "5225"
+    volumes:
+      - simplex-data:/home/simplex/.simplex
+    restart: unless-stopped
+    environment:
+      - SIMPLEX_USER=SimplexBot
+    # Uncomment to use your own SMP relay:
+    # command: ["-p", "5226", "-s", "smp://YOUR_FINGERPRINT@your-relay.example.com"]
+    #
+    # Uncomment to join an external network:
+    # networks:
+    #   - your-network
+
+volumes:
+  simplex-data:
+
+# networks:
+#   your-network:
+#     external: true
