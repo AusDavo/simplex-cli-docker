@@ -4,3 +4,13 @@ simplex-data/
 # Local config
 .env
 docker-compose.override.yml
+.env.bak*
+__pycache__/
+
+# Locally built binary (see Dockerfile); too large for the repo
+local-bin/*
+!local-bin/.gitkeep
+simplex-chat
+
+# Personal n8n exports
+transmission-notify-workflow.json

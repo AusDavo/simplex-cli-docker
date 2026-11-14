@@ -72,37 +72,34 @@ networks:
    /ac 'Contact Name'
    ```
 
-## WebSocket API
+## HTTP API
 
-The CLI exposes a WebSocket API on port 5225 for programmatic access from other containers.
+Other containers send messages through a small HTTP wrapper on port 5226.
+Every request to `/send` needs the token from `SIMPLEX_API_TOKEN` (set it in
+`.env`); with no token configured, `/send` refuses everything.
 
-**Connect:** `ws://simplex-cli:5225`
+**Send a message to a group:**
+```
+POST http://simplex-cli:5226/send
+X-Api-Token: <SIMPLEX_API_TOKEN>
+Content-Type: application/json
 
-**Send command:**
-```json
-{"corrId": "1", "cmd": "/contacts"}
+{"group": "Group Name", "message": "Hello from the bot!"}
 ```
 
-**Send message:**
-```json
-{"corrId": "2", "cmd": "@'Contact Name' Hello from the bot!"}
-```
+Missing or wrong token: `401`. Health check: `GET /health`.
 
-**Response format:**
-```json
-{"corrId": "1", "resp": {...}}
-```
-
-**Async events (incoming messages):**
-```json
-{"corrId": null, "resp": {...}}
-```
+The CLI's own WebSocket API (port 5225) stays bound to `127.0.0.1` inside the
+container. It accepts any chat command with no authentication, so it is not
+exposed to other containers.
 
 ## Technical Notes
 
-### Why socat?
+### Using a locally built simplex-chat
 
-SimpleX CLI binds its WebSocket server to `127.0.0.1` only, with no option to specify a bind address. The entrypoint uses socat to forward `0.0.0.0:5225` → `127.0.0.1:5226`, making the API accessible from other containers.
+Put the binary at `local-bin/simplex-chat` and rebuild; the Dockerfile installs
+it over the release binary. Without it, the release from the official install
+script is used.
 
 ### Why expect?
 

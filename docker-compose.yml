@@ -3,7 +3,7 @@ services:
     build: .
     container_name: simplex-cli
     expose:
-      - "5225"
+      - "5226"
     volumes:
       - simplex-data:/home/simplex/.simplex
     restart: unless-stopped

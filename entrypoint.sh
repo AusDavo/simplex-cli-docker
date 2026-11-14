@@ -4,8 +4,7 @@ set -e
 DB_DIR="/home/simplex/.simplex"
 DB_FILE="$DB_DIR/simplex_v1_chat.db"
 USER_NAME="${SIMPLEX_USER:-SimplexBot}"
-INTERNAL_PORT=5226
-EXTERNAL_PORT=5225
+PORT=5225
 
 # Check if database already exists (user already created)
 if [ -f "$DB_FILE" ]; then
@@ -25,9 +24,6 @@ else
     fi
 fi
 
-echo "Starting socat proxy (0.0.0.0:$EXTERNAL_PORT -> 127.0.0.1:$INTERNAL_PORT)..."
-socat TCP-LISTEN:$EXTERNAL_PORT,fork,reuseaddr TCP:127.0.0.1:$INTERNAL_PORT &
-
 # Build command args
 ARGS=("$@")
 
@@ -37,5 +33,8 @@ if [ -n "$SMP_SERVER" ]; then
     ARGS+=("-s" "$SMP_SERVER")
 fi
 
-echo "Starting SimpleX CLI in API mode on internal port $INTERNAL_PORT..."
+echo "Starting HTTP API wrapper on port 5226..."
+python3 /usr/local/bin/http-api.py &
+
+echo "Starting SimpleX CLI in API mode on port $PORT (localhost only; http-api.py on 5226 is the network API)..."
 exec simplex-chat "${ARGS[@]}"
